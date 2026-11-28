@@ -1,0 +1,428 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --mg-bg-main: #f8fafc;
+  --mg-bg-secondary: #f1f5f9;
+  --mg-bg-card: #ffffff;
+  --mg-bg-elevated: #f8fafc;
+  --mg-text-primary: #0f172a;
+  --mg-text-secondary: #475569;
+  --mg-border: #e2e8f0;
+  --mg-accent: #2563eb;
+  --mg-success: #16a34a;
+  --mg-warning: #d97706;
+  --mg-error: #dc2626;
+}
+
+html.dark {
+  --mg-bg-main: #0d1117;
+  --mg-bg-secondary: #161b22;
+  --mg-bg-card: #161b22;
+  --mg-bg-elevated: #21262d;
+  --mg-text-primary: #e6edf3;
+  --mg-text-secondary: #8b949e;
+  --mg-border: #30363d;
+  --mg-accent: #58a6ff;
+  --mg-success: #3fb950;
+  --mg-warning: #d29922;
+  --mg-error: #f85149;
+  color-scheme: dark;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-slate-50 text-navy-800 font-sans transition-colors duration-200;
+  }
+
+  *:focus-visible {
+    @apply outline-2 outline-offset-2 outline-electric-600;
+  }
+}
+
+@layer utilities {
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Global GitHub-inspired Dark Mode surface, border, typography, and control adaptation */
+html.dark body {
+  background-color: var(--mg-bg-main);
+  color: var(--mg-text-primary);
+}
+
+html.dark *:focus-visible {
+  outline-color: var(--mg-accent);
+}
+
+/* Smooth transitions across theme toggles */
+html.dark body,
+html.dark header,
+html.dark nav,
+html.dark aside,
+html.dark main,
+html.dark section,
+html.dark article,
+html.dark div,
+html.dark table,
+html.dark input,
+html.dark select,
+html.dark textarea,
+html.dark button {
+  transition-property: background-color, border-color, color;
+  transition-duration: 150ms;
+  transition-timing-function: ease-out;
+}
+
+/* Backgrounds */
+html.dark .bg-slate-50,
+html.dark .bg-slate-50\/70,
+html.dark .bg-slate-50\/60,
+html.dark .bg-slate-50\/50 {
+  background-color: var(--mg-bg-main) !important;
+}
+
+html.dark .bg-white,
+html.dark .bg-white\/95,
+html.dark .bg-white\/90,
+html.dark .bg-white\/80 {
+  background-color: var(--mg-bg-card) !important;
+}
+
+html.dark .bg-slate-100,
+html.dark .bg-slate-200 {
+  background-color: var(--mg-bg-elevated) !important;
+}
+
+html.dark .hover\:bg-slate-50:hover,
+html.dark .hover\:bg-slate-100:hover {
+  background-color: var(--mg-bg-elevated) !important;
+}
+
+html.dark .hover\:bg-white:hover {
+  background-color: var(--mg-bg-elevated) !important;
+}
+
+/* Text colors */
+html.dark .text-navy-900,
+html.dark .text-navy-800,
+html.dark .text-navy-700,
+html.dark .text-slate-900,
+html.dark .text-slate-800,
+html.dark .text-slate-700 {
+  color: var(--mg-text-primary) !important;
+}
+
+html.dark .text-slate-600,
+html.dark .text-slate-500,
+html.dark .text-slate-400 {
+  color: var(--mg-text-secondary) !important;
+}
+
+html.dark .text-electric-600,
+html.dark .text-electric-700 {
+  color: var(--mg-accent) !important;
+}
+
+html.dark .bg-electric-50 {
+  background-color: rgba(88, 166, 255, 0.14) !important;
+}
+
+html.dark .border-electric-200,
+html.dark .border-electric-300 {
+  border-color: rgba(88, 166, 255, 0.35) !important;
+}
+
+/* Borders & Dividers */
+html.dark .border-slate-100,
+html.dark .border-slate-200,
+html.dark .border-slate-300,
+html.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]),
+html.dark .divide-slate-200 > :not([hidden]) ~ :not([hidden]) {
+  border-color: var(--mg-border) !important;
+}
+
+/* Status tint badges & alert boxes in dark mode */
+html.dark .bg-emerald-50,
+html.dark .bg-emerald-50\/50,
+html.dark .bg-emerald-100 {
+  background-color: rgba(63, 185, 80, 0.14) !important;
+}
+html.dark .text-emerald-600,
+html.dark .text-emerald-700,
+html.dark .text-emerald-800 {
+  color: #56d364 !important;
+}
+html.dark .border-emerald-200 {
+  border-color: rgba(63, 185, 80, 0.35) !important;
+}
+
+html.dark .bg-amber-50,
+html.dark .bg-amber-50\/50,
+html.dark .bg-amber-100 {
+  background-color: rgba(210, 153, 34, 0.14) !important;
+}
+html.dark .text-amber-600,
+html.dark .text-amber-700,
+html.dark .text-amber-800 {
+  color: #e3b341 !important;
+}
+html.dark .border-amber-200 {
+  border-color: rgba(210, 153, 34, 0.35) !important;
+}
+
+html.dark .bg-rose-50,
+html.dark .bg-rose-50\/50,
+html.dark .bg-rose-50\/70,
+html.dark .bg-rose-100,
+html.dark .bg-red-50,
+html.dark .bg-red-50\/50,
+html.dark .bg-red-100 {
+  background-color: rgba(248, 81, 73, 0.14) !important;
+}
+html.dark .text-rose-600,
+html.dark .text-rose-700,
+html.dark .text-rose-800,
+html.dark .text-red-600,
+html.dark .text-red-700 {
+  color: #ff7b72 !important;
+}
+html.dark .border-rose-200,
+html.dark .border-red-200 {
+  border-color: rgba(248, 81, 73, 0.35) !important;
+}
+
+/* Inputs, Selects, Textareas */
+html.dark input:not([type='checkbox']):not([type='radio']),
+html.dark select,
+html.dark textarea {
+  background-color: #0d1117 !important;
+  color: var(--mg-text-primary) !important;
+  border-color: var(--mg-border) !important;
+}
+
+html.dark input::placeholder,
+html.dark textarea::placeholder {
+  color: #6e7681 !important;
+}
+
+html.dark input:disabled,
+html.dark select:disabled,
+html.dark textarea:disabled {
+  background-color: var(--mg-bg-elevated) !important;
+  color: var(--mg-text-secondary) !important;
+}
+
+/* Tables & elevated shadows */
+html.dark thead,
+html.dark th {
+  background-color: var(--mg-bg-elevated) !important;
+  color: var(--mg-text-secondary) !important;
+}
+
+html.dark tbody tr:hover {
+  background-color: rgba(177, 186, 196, 0.06) !important;
+}
+
+html.dark .shadow-card,
+html.dark .shadow-soft,
+html.dark .shadow-sm {
+  box-shadow: 0 1px 0 rgba(240, 246, 252, 0.04), 0 8px 24px rgba(1, 4, 9, 0.45) !important;
+}
+
+/* ============================================================================
+   MARKETGRID 3.0 ADMIN CONTROL PLANE THEME (Supports Light & Dark Modes)
+   ============================================================================ */
+.admin-control-plane {
+  --acp-bg-main: #f1f5f9;
+  --acp-bg-sidebar: #ffffff;
+  --acp-bg-card: #ffffff;
+  --acp-bg-elevated: #f8fafc;
+  --acp-bg-frame: #ffffff;
+  --acp-border: #e2e8f0;
+  --acp-border-strong: #cbd5e1;
+  --acp-cyan: #0284c7;
+  --acp-blue: #2563eb;
+  --acp-green: #059669;
+  --acp-amber: #d97706;
+  --acp-red: #dc2626;
+  --acp-text-primary: #0f172a;
+  --acp-text-secondary: #475569;
+  background-color: var(--acp-bg-main);
+  color: var(--acp-text-primary);
+}
+
+html.dark .admin-control-plane {
+  --acp-bg-main: #070d18;
+  --acp-bg-sidebar: #080e1b;
+  --acp-bg-card: #0d1628;
+  --acp-bg-elevated: #111e32;
+  --acp-bg-frame: #0a1220;
+  --acp-border: #1d2d45;
+  --acp-border-strong: #2b3f5e;
+  --acp-cyan: #22b8f0;
+  --acp-blue: #3b82f6;
+  --acp-green: #2dd4a7;
+  --acp-amber: #f59e0b;
+  --acp-red: #ef4444;
+  --acp-text-primary: #e6edf3;
+  --acp-text-secondary: #8b9bb4;
+  color-scheme: dark;
+}
+
+.admin-grid-canvas {
+  background-color: var(--acp-bg-elevated);
+  background-image:
+    linear-gradient(to right, rgba(148, 163, 184, 0.22) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.22) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+html.dark .admin-grid-canvas {
+  background-color: #080e1b;
+  background-image:
+    linear-gradient(to right, rgba(29, 45, 69, 0.35) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(29, 45, 69, 0.35) 1px, transparent 1px);
+}
+
+@keyframes meshDashFlow {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+
+.mesh-edge-animated {
+  stroke-dasharray: 6 6;
+  animation: meshDashFlow 1.4s linear infinite;
+}
+
+html.dark .admin-control-plane .bg-slate-50,
+html.dark .admin-control-plane .bg-slate-50\/70,
+html.dark .admin-control-plane .bg-slate-50\/80,
+html.dark .admin-control-plane .bg-slate-50\/60 {
+  background-color: var(--acp-bg-main) !important;
+}
+
+html.dark .admin-control-plane .bg-white,
+html.dark .admin-control-plane .bg-white\/95,
+html.dark .admin-control-plane .bg-white\/90 {
+  background-color: var(--acp-bg-card) !important;
+}
+
+html.dark .admin-control-plane .bg-slate-100,
+html.dark .admin-control-plane .bg-slate-200\/80 {
+  background-color: var(--acp-bg-elevated) !important;
+}
+
+html.dark .admin-control-plane .hover\:bg-slate-50:hover,
+html.dark .admin-control-plane .hover\:bg-slate-50\/80:hover,
+html.dark .admin-control-plane .hover\:bg-slate-100:hover {
+  background-color: var(--acp-bg-elevated) !important;
+}
+
+html.dark .admin-control-plane .border-slate-100,
+html.dark .admin-control-plane .border-slate-200,
+html.dark .admin-control-plane .border-slate-200\/90,
+html.dark .admin-control-plane .border-slate-300,
+html.dark .admin-control-plane .divide-slate-100 > :not([hidden]) ~ :not([hidden]),
+html.dark .admin-control-plane .divide-slate-200 > :not([hidden]) ~ :not([hidden]) {
+  border-color: var(--acp-border) !important;
+}
+
+html.dark .admin-control-plane .text-navy-900,
+html.dark .admin-control-plane .text-navy-800,
+html.dark .admin-control-plane .text-navy-700,
+html.dark .admin-control-plane .text-slate-900,
+html.dark .admin-control-plane .text-slate-800,
+html.dark .admin-control-plane .text-slate-700 {
+  color: var(--acp-text-primary) !important;
+}
+
+html.dark .admin-control-plane .text-slate-600,
+html.dark .admin-control-plane .text-slate-500,
+html.dark .admin-control-plane .text-slate-400 {
+  color: var(--acp-text-secondary) !important;
+}
+
+html.dark .admin-control-plane .text-electric-600,
+html.dark .admin-control-plane .text-electric-700 {
+  color: var(--acp-cyan) !important;
+}
+
+html.dark .admin-control-plane .bg-electric-50 {
+  background-color: rgba(34, 184, 240, 0.12) !important;
+}
+html.dark .admin-control-plane .border-electric-100,
+html.dark .admin-control-plane .border-electric-200 {
+  border-color: rgba(34, 184, 240, 0.3) !important;
+}
+
+html.dark .admin-control-plane .bg-emerald-50 {
+  background-color: rgba(45, 212, 167, 0.12) !important;
+}
+html.dark .admin-control-plane .text-emerald-600,
+html.dark .admin-control-plane .text-emerald-700,
+html.dark .admin-control-plane .text-emerald-800 {
+  color: var(--acp-green) !important;
+}
+html.dark .admin-control-plane .border-emerald-100,
+html.dark .admin-control-plane .border-emerald-200 {
+  border-color: rgba(45, 212, 167, 0.35) !important;
+}
+
+html.dark .admin-control-plane .bg-amber-50 {
+  background-color: rgba(245, 158, 11, 0.12) !important;
+}
+html.dark .admin-control-plane .text-amber-600,
+html.dark .admin-control-plane .text-amber-700,
+html.dark .admin-control-plane .text-amber-800 {
+  color: var(--acp-amber) !important;
+}
+html.dark .admin-control-plane .border-amber-100,
+html.dark .admin-control-plane .border-amber-200 {
+  border-color: rgba(245, 158, 11, 0.35) !important;
+}
+
+html.dark .admin-control-plane .bg-rose-50,
+html.dark .admin-control-plane .bg-rose-50\/50,
+html.dark .admin-control-plane .bg-rose-100 {
+  background-color: rgba(239, 68, 68, 0.12) !important;
+}
+html.dark .admin-control-plane .text-rose-600,
+html.dark .admin-control-plane .text-rose-700,
+html.dark .admin-control-plane .text-rose-800 {
+  color: #f87171 !important;
+}
+html.dark .admin-control-plane .border-rose-100,
+html.dark .admin-control-plane .border-rose-200 {
+  border-color: rgba(239, 68, 68, 0.35) !important;
+}
+
+html.dark .admin-control-plane input:not([type='checkbox']):not([type='radio']):not([type='range']),
+html.dark .admin-control-plane select,
+html.dark .admin-control-plane textarea {
+  background-color: #070d18 !important;
+  color: var(--acp-text-primary) !important;
+  border-color: var(--acp-border) !important;
+}
+
+html.dark .admin-control-plane input::placeholder,
+html.dark .admin-control-plane textarea::placeholder {
+  color: #5b6d8a !important;
+}
+
+html.dark .admin-control-plane thead,
+html.dark .admin-control-plane th {
+  background-color: var(--acp-bg-elevated) !important;
+  color: var(--acp-text-secondary) !important;
+}
+
+html.dark .admin-control-plane .shadow-card {
+  box-shadow: 0 0 0 1px rgba(34, 184, 240, 0.05), 0 10px 28px rgba(2, 6, 14, 0.55) !important;
+}
