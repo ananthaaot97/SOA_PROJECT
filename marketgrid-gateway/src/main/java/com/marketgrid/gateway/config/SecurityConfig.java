@@ -52,6 +52,19 @@ public class SecurityConfig {
                         // Public endpoints
                         .pathMatchers(HttpMethod.POST, "/users/signup", "/users/login").permitAll()
                         .pathMatchers(HttpMethod.GET, "/products", "/products/**").permitAll()
+                        .pathMatchers(HttpMethod.GET, "/users/profile/images/**", "/vendors/profile/images/**").permitAll()
+                        .pathMatchers(HttpMethod.POST, "/admin/auth/login", "/admin/auth/signup", "/admin/auth/validate-invitation", "/admin/auth/bootstrap").permitAll()
+                        .pathMatchers(HttpMethod.GET, "/admin/auth/bootstrap-status", "/admin/system/public-status").permitAll()
+
+                        // Buyer-only profile endpoints
+                        .pathMatchers("/users/profile", "/users/profile/image").hasAuthority("USER")
+
+                        // Admin-restricted endpoints across services
+                        .pathMatchers("/admin/**").hasAuthority("ADMIN")
+                        .pathMatchers("/users/admin/**").hasAuthority("ADMIN")
+                        .pathMatchers("/vendors/admin/**").hasAuthority("ADMIN")
+                        .pathMatchers(HttpMethod.GET, "/orders/admin/**").hasAuthority("ADMIN")
+                        .pathMatchers("/actuator/health").hasAuthority("ADMIN")
                         
                         // Product endpoints requiring VENDOR
                         .pathMatchers(HttpMethod.POST, "/products", "/products/**").hasAuthority("VENDOR")

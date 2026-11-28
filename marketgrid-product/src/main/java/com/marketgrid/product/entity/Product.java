@@ -14,6 +14,9 @@ public class Product {
     private Integer quantity;
     private Long vendorId;
 
+    @Column(columnDefinition = "TEXT")
+    private String imageUrl;
+
     public Long getId() {
         return id;
     }
@@ -52,5 +55,13 @@ public class Product {
 
     public void setVendorId(Long vendorId) {
         this.vendorId = vendorId;
+    }
+
+    public String getImageUrl() {
+        return imageUrl;
+    }
+
+    public void setImageUrl(String imageUrl) {
+        this.imageUrl = imageUrl;
     }
 }

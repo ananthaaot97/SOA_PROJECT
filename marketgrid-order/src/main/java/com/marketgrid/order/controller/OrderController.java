@@ -97,4 +97,37 @@ public class OrderController {
             return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
         }
     }
+
+    private boolean isAdminRequest(HttpServletRequest request) {
+        String header = request.getHeader("Authorization");
+        if (header == null || !header.startsWith("Bearer ")) {
+            return false;
+        }
+        String role = jwtUtil.getRoleFromToken(header.substring(7));
+        return "ADMIN".equalsIgnoreCase(role);
+    }
+
+    @GetMapping("/admin/all")
+    public ResponseEntity<?> getAllOrdersForAdmin(HttpServletRequest request) {
+        try {
+            if (!isAdminRequest(request)) {
+                return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("error", "Admin access required"));
+            }
+            return ResponseEntity.ok(orderService.getAllOrders());
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", "Invalid token"));
+        }
+    }
+
+    @GetMapping("/admin/user/{userId}")
+    public ResponseEntity<?> getUserOrdersForAdmin(@PathVariable Long userId, HttpServletRequest request) {
+        try {
+            if (!isAdminRequest(request)) {
+                return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("error", "Admin access required"));
+            }
+            return ResponseEntity.ok(orderService.getOrdersByUserId(userId));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", "Invalid token"));
+        }
+    }
 }

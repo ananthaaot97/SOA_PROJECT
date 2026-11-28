@@ -36,21 +36,35 @@ public class ProductController {
         throw new RuntimeException("No valid token found");
     }
 
-    // Helper: fetch the vendor record for the authenticated email
+    private static class VendorStatusException extends RuntimeException {
+        VendorStatusException(String message) {
+            super(message);
+        }
+    }
+
+    // Helper: fetch the vendor record for the authenticated email and enforce APPROVED status
     @SuppressWarnings("unchecked")
     private Long getVendorIdForEmail(String email) {
+        Map<String, Object> vendor;
         try {
-            Map<String, Object> vendor = vendorClient.get()
+            vendor = vendorClient.get()
                     .uri("/vendors/by-email?email={email}", email)
                     .retrieve()
                     .body(Map.class);
-            if (vendor != null && vendor.containsKey("id")) {
-                return Long.valueOf(vendor.get("id").toString());
-            }
         } catch (Exception e) {
             throw new RuntimeException("Could not verify vendor identity");
         }
-        throw new RuntimeException("No vendor profile found for this account");
+        if (vendor == null || !vendor.containsKey("id")) {
+            throw new RuntimeException("No vendor profile found for this account");
+        }
+        Object statusObj = vendor.get("status");
+        if (statusObj != null && !"APPROVED".equalsIgnoreCase(statusObj.toString())) {
+            throw new VendorStatusException(
+                    "Vendor account is " + statusObj.toString().toUpperCase()
+                            + ". Only APPROVED vendors can manage products."
+            );
+        }
+        return Long.valueOf(vendor.get("id").toString());
     }
 
     @PostMapping
@@ -63,6 +77,8 @@ public class ProductController {
             product.setVendorId(myVendorId);
 
             return ResponseEntity.ok(productService.createProduct(product));
+        } catch (VendorStatusException e) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("error", e.getMessage()));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
         }
@@ -112,6 +128,8 @@ public class ProductController {
             }
 
             return ResponseEntity.ok(productService.updateProduct(id, product));
+        } catch (VendorStatusException e) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("error", e.getMessage()));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
         }
@@ -130,6 +148,8 @@ public class ProductController {
 
             productService.deleteProduct(id);
             return ResponseEntity.ok(Map.of("message", "Product deleted"));
+        } catch (VendorStatusException e) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("error", e.getMessage()));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
         }
@@ -141,7 +161,7 @@ public class ProductController {
             // 1. Check if this is an internal call from Order Service
             String internalHeader = request.getHeader("X-Internal-Service");
             if (!"order-service".equals(internalHeader)) {
-                // 2. If not internal, enforce vendor ownership
+                // 2. If not internal, enforce vendor ownership & approval status
                 String email = getAuthenticatedEmail(request);
                 Long myVendorId = getVendorIdForEmail(email);
 
@@ -153,6 +173,8 @@ public class ProductController {
                                                                                        
             int quantityToReduce = body.get("quantity");
             return ResponseEntity.ok(productService.reduceStock(id, quantityToReduce));
+        } catch (VendorStatusException e) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("error", e.getMessage()));
         } catch (Exception e) {
             // Return appropriate status based on exception
             if ("Access denied".equals(e.getMessage())) {

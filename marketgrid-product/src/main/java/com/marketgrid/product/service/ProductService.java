@@ -32,6 +32,10 @@ public class ProductService {
         existing.setName(updatedProduct.getName());
         existing.setPrice(updatedProduct.getPrice());
         existing.setQuantity(updatedProduct.getQuantity());
+        if (updatedProduct.getImageUrl() != null) {
+            String trimmed = updatedProduct.getImageUrl().trim();
+            existing.setImageUrl(trimmed.isEmpty() ? null : trimmed);
+        }
         return productRepository.save(existing);
     }
 
