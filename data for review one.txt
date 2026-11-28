@@ -1,0 +1,29 @@
+{
+  "email": "testusera@gmail.com",
+  "password": "123456"
+}
+
+eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ0ZXN0dXNlcmFAZ21haWwuY29tIiwicm9sZSI6IlVTRVIiLCJpYXQiOjE3ODk5NzQ0NTMsImV4cCI6MTc5MDAxMDQ1M30.z2XOubhb9i9hSJTfMCt300Nj36KQl4TgsGH9gupFgIw
+
+
+
+{
+  "email": "testuserb@gmail.com",
+  "password": "123456"
+}
+
+
+eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ0ZXN0dXNlcmFAZ21haWwuY29tIiwicm9sZSI6IlVTRVIiLCJpYXQiOjE3ODk5NzQ0NTMsImV4cCI6MTc5MDAxMDQ1M30.z2XOubhb9i9hSJTfMCt300Nj36KQl4TgsGH9gupFgIw
+
+{
+  "email": "testvendora@gmail.com",
+  "password": "123456"
+}
+
+
+
+
+
+
+
+eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ0ZXN0dmVuZG9yYUBnbWFpbC5jb20iLCJyb2xlIjoiVkVORE9SIiwiaWF0IjoxNzg5OTc0OTk2LCJleHAiOjE3OTAwMTA5OTZ9.Pkrr0gM4eN41amZha7n5NOPImeExhRdkTLSCk9ynnO4

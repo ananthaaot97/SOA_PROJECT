@@ -1,0 +1,4 @@
+com\marketgrid\gateway\config\SecurityConfig$JwtAuthenticationConverter.class
+com\marketgrid\gateway\config\SecurityConfig.class
+com\marketgrid\gateway\GatewayApplication.class
+com\marketgrid\gateway\config\SecurityConfig$JwtAuthenticationManager.class
