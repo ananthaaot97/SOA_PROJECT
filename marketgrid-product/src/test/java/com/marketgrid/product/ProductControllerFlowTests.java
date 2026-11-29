@@ -29,7 +29,7 @@ import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.springframework.test.web.client.match.MockRestRequestMatchers.*;
+import org.springframework.test.web.client.match.MockRestRequestMatchers;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -78,9 +78,9 @@ class ProductControllerFlowTests {
 
     @Test
     void approvedVendorCanCreateUpdateAndDeleteOwnProductAndSpoofedVendorIdIsOverwritten() throws Exception {
-        vendorServer.expect(requestTo("http://marketgrid-vendor/vendors/by-email?email=v1@vendor.test"))
-                .andExpect(method(HttpMethod.GET))
-                .andExpect(header(HttpHeaders.AUTHORIZATION, "Bearer " + vendor1Token))
+        vendorServer.expect(MockRestRequestMatchers.requestTo("http://marketgrid-vendor/vendors/by-email?email=v1%40vendor.test"))
+                .andExpect(MockRestRequestMatchers.method(HttpMethod.GET))
+                .andExpect(MockRestRequestMatchers.header(HttpHeaders.AUTHORIZATION, "Bearer " + vendor1Token))
                 .andRespond(withSuccess("{\"id\":11,\"status\":\"APPROVED\"}", MediaType.APPLICATION_JSON));
 
         String createdJson = mockMvc.perform(post("/products")
@@ -101,7 +101,7 @@ class ProductControllerFlowTests {
 
         // Update by owner succeeds
         vendorServer.reset();
-        vendorServer.expect(requestTo("http://marketgrid-vendor/vendors/by-email?email=v1@vendor.test"))
+        vendorServer.expect(MockRestRequestMatchers.requestTo("http://marketgrid-vendor/vendors/by-email?email=v1%40vendor.test"))
                 .andRespond(withSuccess("{\"id\":11,\"status\":\"APPROVED\"}", MediaType.APPLICATION_JSON));
 
         mockMvc.perform(put("/products/" + productId)
@@ -118,7 +118,7 @@ class ProductControllerFlowTests {
 
         // Unrelated vendor cannot update or delete product
         vendorServer.reset();
-        vendorServer.expect(requestTo("http://marketgrid-vendor/vendors/by-email?email=v2@vendor.test"))
+        vendorServer.expect(MockRestRequestMatchers.requestTo("http://marketgrid-vendor/vendors/by-email?email=v2%40vendor.test"))
                 .andRespond(withSuccess("{\"id\":22,\"status\":\"APPROVED\"}", MediaType.APPLICATION_JSON));
 
         mockMvc.perform(delete("/products/" + productId)
@@ -127,7 +127,7 @@ class ProductControllerFlowTests {
 
         // Owner deletes cleanly, then GET returns 404
         vendorServer.reset();
-        vendorServer.expect(requestTo("http://marketgrid-vendor/vendors/by-email?email=v1@vendor.test"))
+        vendorServer.expect(MockRestRequestMatchers.requestTo("http://marketgrid-vendor/vendors/by-email?email=v1%40vendor.test"))
                 .andRespond(withSuccess("{\"id\":11,\"status\":\"APPROVED\"}", MediaType.APPLICATION_JSON));
 
         mockMvc.perform(delete("/products/" + productId)
@@ -140,7 +140,7 @@ class ProductControllerFlowTests {
 
     @Test
     void pendingAndSuspendedVendorsAreBlockedAndStockBoundariesHold() throws Exception {
-        vendorServer.expect(requestTo("http://marketgrid-vendor/vendors/by-email?email=v1@vendor.test"))
+        vendorServer.expect(MockRestRequestMatchers.requestTo("http://marketgrid-vendor/vendors/by-email?email=v1%40vendor.test"))
                 .andRespond(withSuccess("{\"id\":11,\"status\":\"PENDING\"}", MediaType.APPLICATION_JSON));
 
         mockMvc.perform(post("/products")

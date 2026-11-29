@@ -30,7 +30,7 @@ import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.springframework.test.web.client.match.MockRestRequestMatchers.*;
+import org.springframework.test.web.client.match.MockRestRequestMatchers;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -86,20 +86,20 @@ class OrderServiceAndControllerFlowTests {
 
     @Test
     void createOrderVerifiesUserProductStockSendsInternalSecretAndPersistsOrder() throws Exception {
-        userServer.expect(requestTo("http://marketgrid-user/users/by-email?email=b1@test.com"))
-                .andExpect(method(HttpMethod.GET))
-                .andExpect(header(HttpHeaders.AUTHORIZATION, "Bearer " + buyer1Token))
+        userServer.expect(MockRestRequestMatchers.requestTo("http://marketgrid-user/users/by-email?email=b1%40test.com"))
+                .andExpect(MockRestRequestMatchers.method(HttpMethod.GET))
+                .andExpect(MockRestRequestMatchers.header(HttpHeaders.AUTHORIZATION, "Bearer " + buyer1Token))
                 .andRespond(withSuccess("{\"id\":42,\"email\":\"b1@test.com\"}", MediaType.APPLICATION_JSON));
 
-        productServer.expect(requestTo("http://marketgrid-product/products/7"))
-                .andExpect(method(HttpMethod.GET))
+        productServer.expect(MockRestRequestMatchers.requestTo("http://marketgrid-product/products/7"))
+                .andExpect(MockRestRequestMatchers.method(HttpMethod.GET))
                 .andRespond(withSuccess("{\"id\":7,\"name\":\"Desk Lamp\",\"price\":350.0,\"quantity\":10}", MediaType.APPLICATION_JSON));
 
-        productServer.expect(requestTo("http://marketgrid-product/products/7/stock"))
-                .andExpect(method(HttpMethod.PUT))
-                .andExpect(header("X-Internal-Service", "order-service"))
-                .andExpect(header("X-Internal-Secret", "test-internal-secret"))
-                .andExpect(content().json("{\"quantity\":3}"))
+        productServer.expect(MockRestRequestMatchers.requestTo("http://marketgrid-product/products/7/stock"))
+                .andExpect(MockRestRequestMatchers.method(HttpMethod.PUT))
+                .andExpect(MockRestRequestMatchers.header("X-Internal-Service", "order-service"))
+                .andExpect(MockRestRequestMatchers.header("X-Internal-Secret", "test-internal-secret"))
+                .andExpect(MockRestRequestMatchers.content().json("{\"quantity\":3}"))
                 .andRespond(withSuccess("{\"id\":7,\"quantity\":7}", MediaType.APPLICATION_JSON));
 
         String res = mockMvc.perform(post("/orders")
@@ -123,20 +123,20 @@ class OrderServiceAndControllerFlowTests {
 
         // Owner can fetch order; different buyer gets 403; missing order gets 404
         userServer.reset();
-        userServer.expect(requestTo("http://marketgrid-user/users/by-email?email=b1@test.com"))
+        userServer.expect(MockRestRequestMatchers.requestTo("http://marketgrid-user/users/by-email?email=b1%40test.com"))
                 .andRespond(withSuccess("{\"id\":42}", MediaType.APPLICATION_JSON));
         mockMvc.perform(get("/orders/" + orderId).header(HttpHeaders.AUTHORIZATION, "Bearer " + buyer1Token))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(orderId));
 
         userServer.reset();
-        userServer.expect(requestTo("http://marketgrid-user/users/by-email?email=b2@test.com"))
+        userServer.expect(MockRestRequestMatchers.requestTo("http://marketgrid-user/users/by-email?email=b2%40test.com"))
                 .andRespond(withSuccess("{\"id\":99}", MediaType.APPLICATION_JSON));
         mockMvc.perform(get("/orders/" + orderId).header(HttpHeaders.AUTHORIZATION, "Bearer " + buyer2Token))
                 .andExpect(status().isForbidden());
 
         userServer.reset();
-        userServer.expect(requestTo("http://marketgrid-user/users/by-email?email=b1@test.com"))
+        userServer.expect(MockRestRequestMatchers.requestTo("http://marketgrid-user/users/by-email?email=b1%40test.com"))
                 .andRespond(withSuccess("{\"id\":42}", MediaType.APPLICATION_JSON));
         mockMvc.perform(get("/orders/99999").header(HttpHeaders.AUTHORIZATION, "Bearer " + buyer1Token))
                 .andExpect(status().isNotFound());
@@ -156,7 +156,7 @@ class OrderServiceAndControllerFlowTests {
         req.setProductId(8L);
         req.setQuantity(5);
 
-        productServer.expect(requestTo("http://marketgrid-product/products/8"))
+        productServer.expect(MockRestRequestMatchers.requestTo("http://marketgrid-product/products/8"))
                 .andRespond(withSuccess("{\"id\":8,\"name\":\"USB Hub\",\"price\":500.0,\"quantity\":2}", MediaType.APPLICATION_JSON));
         assertThatThrownBy(() -> orderService.createOrder(req))
                 .isInstanceOf(RuntimeException.class)
@@ -164,7 +164,7 @@ class OrderServiceAndControllerFlowTests {
         assertThat(orderRepository.count()).isZero();
 
         productServer.reset();
-        productServer.expect(requestTo("http://marketgrid-product/products/8"))
+        productServer.expect(MockRestRequestMatchers.requestTo("http://marketgrid-product/products/8"))
                 .andRespond(withStatus(HttpStatus.NOT_FOUND));
         assertThatThrownBy(() -> orderService.createOrder(req))
                 .isInstanceOf(RuntimeException.class)

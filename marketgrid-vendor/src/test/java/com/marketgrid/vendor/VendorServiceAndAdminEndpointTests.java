@@ -138,6 +138,11 @@ class VendorServiceAndAdminEndpointTests {
 
     @Test
     void deleteVendorEnforcesOwnershipAndAdminOverride() throws Exception {
+        Vendor beta = new Vendor();
+        beta.setName("Beta Store");
+        beta.setEmail("beta@vendor.test");
+        vendorService.createVendor(beta);
+
         // Unrelated vendor blocked
         mockMvc.perform(delete("/vendors/" + alphaVendor.getId())
                         .header("Authorization", "Bearer " + betaToken))

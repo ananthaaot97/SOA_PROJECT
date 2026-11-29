@@ -66,14 +66,14 @@ class GatewaySecurityAndCorsTests {
 
     @Test
     void allowsCorsPreflightForAllowedOriginAndBlocksUnknownOrigin() {
-        webTestClient.options().uri("/products")
+        webTestClient.options().uri("http://localhost/products")
                 .header(HttpHeaders.ORIGIN, "http://localhost:5173")
                 .header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, "GET")
                 .exchange()
                 .expectStatus().isOk()
                 .expectHeader().valueEquals(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN, "http://localhost:5173");
 
-        webTestClient.options().uri("/products")
+        webTestClient.options().uri("http://localhost/products")
                 .header(HttpHeaders.ORIGIN, "http://evil.example")
                 .header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, "GET")
                 .exchange()
