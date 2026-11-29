@@ -1,4 +1,5 @@
 com\marketgrid\product\controller\ProductController.class
+com\marketgrid\product\controller\ProductController$VendorStatusException.class
 com\marketgrid\product\service\ProductService.class
 com\marketgrid\product\config\JwtUtil.class
 com\marketgrid\product\entity\Product.class

@@ -25,12 +25,17 @@ public class OrderController {
         this.userClient = restClientBuilder.baseUrl("http://marketgrid-user").build();
     }
 
-    private String getAuthenticatedEmail(HttpServletRequest request) {
+    private String requireBuyerEmail(HttpServletRequest request) {
         String header = request.getHeader("Authorization");
-        if (header != null && header.startsWith("Bearer ")) {
-            return jwtUtil.getEmailFromToken(header.substring(7));
+        if (header == null || !header.startsWith("Bearer ")) {
+            throw new SecurityException("No valid token found");
         }
-        throw new RuntimeException("No valid token found");
+        String token = header.substring(7);
+        String role = jwtUtil.getRoleFromToken(token);
+        if (!"USER".equalsIgnoreCase(role)) {
+            throw new IllegalStateException("Buyer role required");
+        }
+        return jwtUtil.getEmailFromToken(token);
     }
 
     @SuppressWarnings("unchecked")
@@ -53,7 +58,7 @@ public class OrderController {
     @PostMapping
     public ResponseEntity<?> createOrder(@RequestBody Order order, HttpServletRequest request) {
         try {
-            String email = getAuthenticatedEmail(request);
+            String email = requireBuyerEmail(request);
             Long myUserId = getUserIdForEmail(email, request);
 
             // Force userId to authenticated user's id
@@ -61,6 +66,10 @@ public class OrderController {
 
             Order savedOrder = orderService.createOrder(order);
             return ResponseEntity.ok(savedOrder);
+        } catch (IllegalStateException e) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("error", e.getMessage()));
+        } catch (SecurityException e) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", e.getMessage()));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
         }
@@ -69,7 +78,7 @@ public class OrderController {
     @GetMapping("/{id}")
     public ResponseEntity<?> getOrder(@PathVariable Long id, HttpServletRequest request) {
         try {
-            String email = getAuthenticatedEmail(request);
+            String email = requireBuyerEmail(request);
             Long myUserId = getUserIdForEmail(email, request);
 
             Order order = orderService.getOrderById(id);
@@ -78,7 +87,14 @@ public class OrderController {
             }
 
             return ResponseEntity.ok(order);
+        } catch (IllegalStateException e) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("error", e.getMessage()));
+        } catch (SecurityException e) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", e.getMessage()));
         } catch (Exception e) {
+            if ("Order not found".equals(e.getMessage())) {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", e.getMessage()));
+            }
             if ("Access denied".equals(e.getMessage())) {
                 return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("error", e.getMessage()));
             }
@@ -89,10 +105,14 @@ public class OrderController {
     @GetMapping
     public ResponseEntity<?> getMyOrders(HttpServletRequest request) {
         try {
-            String email = getAuthenticatedEmail(request);
+            String email = requireBuyerEmail(request);
             Long myUserId = getUserIdForEmail(email, request);
 
             return ResponseEntity.ok(orderService.getOrdersByUserId(myUserId));
+        } catch (IllegalStateException e) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("error", e.getMessage()));
+        } catch (SecurityException e) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", e.getMessage()));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
         }

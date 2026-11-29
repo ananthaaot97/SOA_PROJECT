@@ -91,12 +91,29 @@ public class UserController {
     }
 
     @GetMapping("/by-email")
-    public ResponseEntity<?> getUserByEmail(@RequestParam String email) {
+    public ResponseEntity<?> getUserByEmail(@RequestParam String email, HttpServletRequest request) {
         try {
-            User user = userService.getUserByEmail(email);
+            String header = request.getHeader("Authorization");
+            if (header == null || !header.startsWith("Bearer ")) {
+                return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", "Unauthorized"));
+            }
+            String token = header.substring(7);
+            jwtUtil.validateToken(token);
+            String tokenEmail = jwtUtil.getEmailFromToken(token);
+            String tokenRole = jwtUtil.getRoleFromToken(token);
+
+            if (!"ADMIN".equalsIgnoreCase(tokenRole)
+                    && (tokenEmail == null || !tokenEmail.equalsIgnoreCase(email != null ? email.trim() : ""))) {
+                return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("error", "Access denied"));
+            }
+
+            User user = userService.getUserByEmail(email != null ? email.trim() : "");
             return ResponseEntity.ok(sanitize(user));
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
+        } catch (RuntimeException e) {
+            if ("User not found".equals(e.getMessage())) {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", e.getMessage()));
+            }
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", "Unauthorized"));
         }
     }
 

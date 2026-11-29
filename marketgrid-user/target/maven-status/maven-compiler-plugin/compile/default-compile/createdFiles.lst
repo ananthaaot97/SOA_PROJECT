@@ -1,8 +1,13 @@
-com\marketgrid\user\UserApplication.class
+com\marketgrid\user\storage\ImageStorageService$StoredImageResult.class
+com\marketgrid\user\controller\ProfileExceptionHandler.class
+com\marketgrid\user\storage\ImageStorageService$LoadedImageResource.class
 com\marketgrid\user\service\UserService.class
 com\marketgrid\user\config\JwtFilter.class
 com\marketgrid\user\entity\User.class
 com\marketgrid\user\controller\UserController.class
 com\marketgrid\user\config\JwtUtil.class
-com\marketgrid\user\repository\UserRepository.class
 com\marketgrid\user\config\SecurityConfig.class
+com\marketgrid\user\UserApplication.class
+com\marketgrid\user\storage\ImageStorageService.class
+com\marketgrid\user\storage\LocalImageStorageService.class
+com\marketgrid\user\repository\UserRepository.class

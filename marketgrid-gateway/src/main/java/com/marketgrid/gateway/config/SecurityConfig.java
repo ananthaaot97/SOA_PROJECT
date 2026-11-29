@@ -22,10 +22,14 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.web.server.SecurityWebFilterChain;
 import org.springframework.security.web.server.authentication.AuthenticationWebFilter;
 import org.springframework.security.web.server.authentication.ServerAuthenticationConverter;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.reactive.CorsConfigurationSource;
+import org.springframework.web.cors.reactive.UrlBasedCorsConfigurationSource;
 import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Mono;
 
 import java.security.Key;
+import java.util.Arrays;
 import java.util.Collections;
 
 @Configuration
@@ -45,10 +49,13 @@ public class SecurityConfig {
         jwtFilter.setServerAuthenticationConverter(new JwtAuthenticationConverter());
 
         return http
+                .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                 .csrf(csrf -> csrf.disable())
                 .httpBasic(httpBasic -> httpBasic.disable())
                 .formLogin(formLogin -> formLogin.disable())
                 .authorizeExchange(exchanges -> exchanges
+                        // CORS preflight requests
+                        .pathMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         // Public endpoints
                         .pathMatchers(HttpMethod.POST, "/users/signup", "/users/login").permitAll()
                         .pathMatchers(HttpMethod.GET, "/products", "/products/**").permitAll()
@@ -115,6 +122,9 @@ public class SecurityConfig {
 
                 String email = claims.getSubject();
                 String role = claims.get("role", String.class);
+                if (email == null || role == null || role.isBlank()) {
+                    return Mono.error(new BadCredentialsException("Invalid token claims"));
+                }
                 
                 // Explicitly mapping the role exactly to the authority string
                 SimpleGrantedAuthority authority = new SimpleGrantedAuthority(role);
@@ -125,5 +135,21 @@ public class SecurityConfig {
                 return Mono.error(new BadCredentialsException("Invalid token"));
             }
         }
+    }
+
+    @Bean
+    public CorsConfigurationSource corsConfigurationSource() {
+        CorsConfiguration config = new CorsConfiguration();
+        config.setAllowedOrigins(Arrays.asList(
+                "http://localhost:5173",
+                "http://127.0.0.1:5173",
+                "http://localhost:4173"
+        ));
+        config.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS"));
+        config.setAllowedHeaders(Arrays.asList("Authorization", "Content-Type", "Accept", "Origin"));
+        config.setAllowCredentials(true);
+        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+        source.registerCorsConfiguration("/**", config);
+        return source;
     }
 }

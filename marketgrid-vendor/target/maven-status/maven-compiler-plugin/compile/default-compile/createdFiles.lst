@@ -1,6 +1,11 @@
 com\marketgrid\vendor\controller\VendorController.class
 com\marketgrid\vendor\service\VendorService.class
+com\marketgrid\vendor\storage\LocalImageStorageService.class
 com\marketgrid\vendor\VendorApplication.class
 com\marketgrid\vendor\repository\VendorRepository.class
+com\marketgrid\vendor\storage\ImageStorageService$LoadedImageResource.class
+com\marketgrid\vendor\storage\ImageStorageService.class
+com\marketgrid\vendor\controller\ProfileExceptionHandler.class
 com\marketgrid\vendor\entity\Vendor.class
 com\marketgrid\vendor\config\JwtUtil.class
+com\marketgrid\vendor\storage\ImageStorageService$StoredImageResult.class

@@ -133,5 +133,25 @@ class VendorProfileAndSecurityTests {
                         .file(fakeImage)
                         .header("Authorization", "Bearer " + vendorToken))
                 .andExpect(status().isBadRequest());
+
+        // /vendors/by-email requires matching JWT or ADMIN; buyers / anonymous blocked
+        mockMvc.perform(get("/vendors/by-email").param("email", "alpha@vendor.test"))
+                .andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/vendors/by-email")
+                        .param("email", "alpha@vendor.test")
+                        .header("Authorization", "Bearer " + buyerToken))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(get("/vendors/by-email")
+                        .param("email", "alpha@vendor.test")
+                        .header("Authorization", "Bearer " + vendorToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.email").value("alpha@vendor.test"));
+
+        // POST /vendors requires VENDOR role
+        mockMvc.perform(post("/vendors")
+                        .header("Authorization", "Bearer " + buyerToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of("name", "Buyer Store"))))
+                .andExpect(status().isForbidden());
     }
 }

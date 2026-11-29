@@ -1,2 +1,3 @@
 com\marketgrid\admin\AdminSecurityAndAuthTests.class
+com\marketgrid\admin\PlatformConfigAndAuditTests.class
 com\marketgrid\admin\TrustLedgerAndMarketGrid3Tests.class

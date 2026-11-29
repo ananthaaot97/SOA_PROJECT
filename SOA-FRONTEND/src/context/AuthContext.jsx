@@ -87,7 +87,8 @@ export function AuthProvider({ children }) {
           profileImageUrl: profile.profileImageUrl || null,
         };
       } catch (err) {
-        if (err.response?.status === 401) {
+        const status = err.response?.status;
+        if (status === 401 || status === 403 || status === 404) {
           clearAuth();
           setInitializing(false);
           return null;

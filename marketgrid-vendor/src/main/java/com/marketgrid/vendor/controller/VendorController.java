@@ -89,11 +89,15 @@ public class VendorController {
     @PostMapping
     public ResponseEntity<?> createVendor(@RequestBody Vendor vendor, HttpServletRequest request) {
         try {
-            String email = getAuthenticatedEmail(request);
+            String email = requireVendorEmail(request);
             // Lock the email to the authenticated user's email
             vendor.setEmail(email);
             Vendor saved = vendorService.createVendor(vendor);
             return ResponseEntity.ok(saved);
+        } catch (IllegalStateException e) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("error", e.getMessage()));
+        } catch (SecurityException e) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", e.getMessage()));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
         }
@@ -123,11 +127,27 @@ public class VendorController {
     }
 
     @GetMapping("/by-email")
-    public ResponseEntity<?> getVendorByEmail(@RequestParam String email) {
+    public ResponseEntity<?> getVendorByEmail(@RequestParam String email, HttpServletRequest request) {
         try {
-            return ResponseEntity.ok(vendorService.getVendorByEmail(email));
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", e.getMessage()));
+            String header = request.getHeader("Authorization");
+            if (header == null || !header.startsWith("Bearer ")) {
+                return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", "No valid token found"));
+            }
+            String token = header.substring(7);
+            String tokenEmail = jwtUtil.getEmailFromToken(token);
+            String tokenRole = jwtUtil.getRoleFromToken(token);
+
+            if (!"ADMIN".equalsIgnoreCase(tokenRole)
+                    && (tokenEmail == null || !tokenEmail.equalsIgnoreCase(email != null ? email.trim() : ""))) {
+                return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("error", "Access denied"));
+            }
+
+            return ResponseEntity.ok(vendorService.getVendorByEmail(email != null ? email.trim() : ""));
+        } catch (RuntimeException e) {
+            if ("Vendor not found".equals(e.getMessage())) {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", e.getMessage()));
+            }
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", "Invalid token"));
         }
     }
 

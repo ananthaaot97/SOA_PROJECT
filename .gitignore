@@ -1,0 +1,29 @@
+# Compiled build outputs
+*/target/
+target/
+SOA-FRONTEND/node_modules/
+SOA-FRONTEND/dist/
+SOA-FRONTEND/dist-ssr/
+
+# IDE and workspace metadata
+.metadata/
+.settings/
+.project
+.classpath
+.idea/
+*.iml
+.vscode/
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Runtime uploads and logs
+*/uploads/
+uploads/
+*.log
+
+# OS artifacts
+.DS_Store
+Thumbs.db

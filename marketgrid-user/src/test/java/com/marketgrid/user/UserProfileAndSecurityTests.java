@@ -144,5 +144,29 @@ class UserProfileAndSecurityTests {
         // Path traversal attempt rejected
         mockMvc.perform(get("/users/profile/images/..%2F..%2Fapplication.properties"))
                 .andExpect(status().is4xxClientError());
+
+        // IDOR prevention on /users/by-email: unauthenticated and mismatched emails blocked
+        mockMvc.perform(get("/users/by-email").param("email", "buyer1@test.com"))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(get("/users/by-email")
+                        .param("email", "buyer1@test.com")
+                        .header("Authorization", "Bearer " + vendorToken))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(get("/users/by-email")
+                        .param("email", "buyer1@test.com")
+                        .header("Authorization", "Bearer " + buyerToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.email").value("buyer1@test.com"));
+
+        // Invalid signup role (e.g. ADMIN self-registration) rejected
+        mockMvc.perform(post("/users/signup")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "name", "Fake Admin",
+                                "email", "fakeadmin@test.com",
+                                "password", "Password123",
+                                "role", "ADMIN"
+                        ))))
+                .andExpect(status().isForbidden());
     }
 }

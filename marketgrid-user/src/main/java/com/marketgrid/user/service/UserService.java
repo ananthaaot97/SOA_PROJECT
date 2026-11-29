@@ -26,13 +26,34 @@ public class UserService {
         this.jwtUtil = jwtUtil;
     }
 
+    private static final Set<String> VALID_SIGNUP_ROLES = Set.of("USER", "VENDOR");
+
     public User signup(User user) {
-        if (userRepository.existsByEmail(user.getEmail())) {
+        if (user == null || user.getName() == null || user.getName().trim().length() < 2) {
+            throw new IllegalArgumentException("Full name must be at least 2 characters.");
+        }
+        String email = user.getEmail() != null ? user.getEmail().trim() : "";
+        if (email.isBlank() || !email.contains("@")) {
+            throw new IllegalArgumentException("A valid email address is required.");
+        }
+        if (user.getPassword() == null || user.getPassword().length() < 6) {
+            throw new IllegalArgumentException("Password must be at least 6 characters long.");
+        }
+        if (userRepository.existsByEmail(email)) {
             throw new RuntimeException("Email already exists");
         }
-        if ("ADMIN".equalsIgnoreCase(user.getRole())) {
+        String role = user.getRole() != null && !user.getRole().isBlank()
+                ? user.getRole().trim().toUpperCase()
+                : "USER";
+        if ("ADMIN".equals(role)) {
             throw new RuntimeException("Admin registration is not allowed");
         }
+        if (!VALID_SIGNUP_ROLES.contains(role)) {
+            throw new IllegalArgumentException("Invalid account role. Allowed roles: USER, VENDOR");
+        }
+        user.setName(user.getName().trim());
+        user.setEmail(email);
+        user.setRole(role);
         user.setPassword(passwordEncoder.encode(user.getPassword()));
         user.setStatus("ACTIVE");
         user.setCreatedAt(LocalDateTime.now());

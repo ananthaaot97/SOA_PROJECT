@@ -20,9 +20,14 @@ public class VendorService {
     }
 
     public Vendor createVendor(Vendor vendor) {
+        if (vendor == null || vendor.getName() == null || vendor.getName().trim().length() < 2
+                || vendor.getName().trim().length() > 100) {
+            throw new IllegalArgumentException("Store name must be between 2 and 100 characters.");
+        }
         if (vendor.getEmail() != null && vendorRepository.findByEmail(vendor.getEmail()).isPresent()) {
             throw new RuntimeException("Vendor profile already exists for this email");
         }
+        vendor.setName(vendor.getName().trim());
         vendor.setStatus("PENDING");
         vendor.setRejectionReason(null);
         vendor.setCreatedAt(LocalDateTime.now());
